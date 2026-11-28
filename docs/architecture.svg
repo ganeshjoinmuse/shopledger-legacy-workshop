@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#334155"/>
+    </marker>
+    <style>
+      .box { fill:#ffffff; stroke:#0f172a; stroke-width:1.5; }
+      .ui { fill:#ecfdf5; stroke:#047857; }
+      .route { fill:#eff6ff; stroke:#1d4ed8; }
+      .lib { fill:#fff7ed; stroke:#c2410c; }
+      .data { fill:#fef2f2; stroke:#b91c1c; }
+      .cfg { fill:#f8fafc; stroke:#475569; }
+      .title { font:700 18px Segoe UI, Arial, sans-serif; fill:#0f172a; }
+      .label { font:600 12px Segoe UI, Arial, sans-serif; fill:#0f172a; }
+      .small { font:11px Segoe UI, Arial, sans-serif; fill:#334155; }
+      .flow { font:600 11px Segoe UI, Arial, sans-serif; fill:#047857; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="720" fill="#f1f5f9"/>
+  <text x="32" y="36" class="title">ShopLedger Architecture — place-order flow</text>
+  <text x="32" y="56" class="small">UI → Express routes → lib modules → config.js / data/db.json</text>
+
+  <!-- UI -->
+  <rect class="box ui" x="40" y="90" width="240" height="140" rx="8"/>
+  <text x="56" y="118" class="label">public/ (UI)</text>
+  <text x="56" y="140" class="small">index.html</text>
+  <text x="56" y="158" class="small">js/app.js — POS, History,</text>
+  <text x="56" y="174" class="small">Khata, GST Audit tabs</text>
+  <text x="56" y="192" class="small">css/style.css</text>
+  <text x="56" y="214" class="flow">1. Cart + coupon → POST /api/orders</text>
+
+  <!-- server -->
+  <rect class="box cfg" x="320" y="110" width="180" height="100" rx="8"/>
+  <text x="336" y="138" class="label">server.js</text>
+  <text x="336" y="158" class="small">Express app</text>
+  <text x="336" y="176" class="small">static + /api/*</text>
+  <text x="336" y="194" class="small">GET /orders/:id/invoice</text>
+
+  <!-- routes -->
+  <rect class="box route" x="540" y="80" width="200" height="160" rx="8"/>
+  <text x="556" y="108" class="label">routes/</text>
+  <text x="556" y="128" class="small">products.js</text>
+  <text x="556" y="146" class="small">orders.js ★ place/cancel</text>
+  <text x="556" y="164" class="small">customers.js</text>
+  <text x="556" y="182" class="small">reports.js (preview,</text>
+  <text x="556" y="198" class="small">dashboard, GST recon)</text>
+  <text x="556" y="220" class="flow">2. Validate stock + totals</text>
+
+  <!-- lib -->
+  <rect class="box lib" x="780" y="70" width="280" height="280" rx="8"/>
+  <text x="796" y="98" class="label">lib/</text>
+  <text x="796" y="120" class="small">store.js — read/write JSON DB</text>
+  <text x="796" y="138" class="small">inventory.js — stock check/reserve</text>
+  <text x="796" y="156" class="small">pricing.js — subtotal / HSN GST</text>
+  <text x="796" y="174" class="small">tax.js — HSN slabs, CGST/SGST</text>
+  <text x="796" y="192" class="small">coupons.js — SAVE10, caps</text>
+  <text x="796" y="210" class="small">orders.js — add / list / cancel</text>
+  <text x="796" y="228" class="small">ledger.js — Khata credit</text>
+  <text x="796" y="246" class="small">invoice.js — tax invoice HTML</text>
+  <text x="796" y="264" class="small">reports.js — dashboard / recon</text>
+  <text x="796" y="282" class="small">dates.js — DD/MM/YYYY helpers</text>
+  <text x="796" y="308" class="flow">3. pricing.computeTotals → persist</text>
+  <text x="796" y="326" class="flow">4. invoice.render for accountant</text>
+
+  <!-- config + data -->
+  <rect class="box cfg" x="40" y="300" width="240" height="100" rx="8"/>
+  <text x="56" y="328" class="label">config.js</text>
+  <text x="56" y="348" class="small">port, shop, tax.hsnSlabs,</text>
+  <text x="56" y="366" class="small">coupons, inventory, adminKey</text>
+
+  <rect class="box data" x="40" y="430" width="240" height="100" rx="8"/>
+  <text x="56" y="458" class="label">data/db.json</text>
+  <text x="56" y="478" class="small">products, orders, customers,</text>
+  <text x="56" y="496" class="small">settlements, auditLog</text>
+  <text x="56" y="514" class="small">single-file JSON database</text>
+
+  <!-- order flow steps -->
+  <rect class="box ui" x="320" y="400" width="700" height="200" rx="8"/>
+  <text x="336" y="430" class="label">Placing an order (happy path)</text>
+  <text x="336" y="456" class="small">1. UI builds cart lines → POST /api/orders (routes/orders.js)</text>
+  <text x="336" y="476" class="small">2. inventory.find + inventory.check sellable stock</text>
+  <text x="336" y="496" class="small">3. coupons.validate → pricing.computeTotals (HSN GST after discount)</text>
+  <text x="336" y="516" class="small">4. optional ledger.chargeOrderToKhata if paymentMode=khata</text>
+  <text x="336" y="536" class="small">5. inventory.reserve stock, orders.add, store.write(db.json)</text>
+  <text x="336" y="556" class="small">6. Accountant opens GET /orders/:id/invoice → invoice.computeInvoiceFigures + render</text>
+  <text x="336" y="576" class="small">7. GST Audit calls reports.getGstReconciliation (ledger totals vs invoice totals)</text>
+
+  <!-- arrows -->
+  <line x1="280" y1="160" x2="320" y2="160" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="500" y1="160" x2="540" y2="160" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="740" y1="160" x2="780" y2="160" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="280" y1="350" x2="780" y2="280" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="280" y1="480" x2="780" y2="320" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+</svg>
